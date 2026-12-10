@@ -107,7 +107,7 @@ export function switchTheme(theme) {
 | the shape of a series next to its value | `Sparkline` | no axes; `readout` for a finger |
 | a short series of magnitudes (Kp over a day) | `Bars` | zero baseline; `readout` for a finger |
 | gradient legend of a layer | `Legend` | |
-| dot legend of what is drawn elsewhere | `LegendDots` | globe, canvas |
+| dot legend of what is drawn elsewhere | `LegendDots` | globe, canvas; with `ontoggle` it hides and isolates the layers |
 | loading | `Skeleton` | |
 | empty, info, warning, error | `Notice` | the only vocabulary for states; `role="alert"` only for errors |
 | telling screen readers what happened on the stage | `LiveRegion` + `announce()` | mount once; only for what follows a user's action |

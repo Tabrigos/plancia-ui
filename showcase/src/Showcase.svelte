@@ -60,6 +60,19 @@
   let kpOpen = $state(true)
   let panelOpen = $state(true)
   let kpInfo = $state(true)
+  // The interactive legend: what is hidden and what is isolated are the page's state
+  const sceneLayers = [
+    { id: 'closed', color: '#38bdf8', label: 'closed' },
+    { id: 'open', color: '#fbbf24', label: 'open' },
+    { id: 'tail', color: '#a78bfa', label: 'tail' },
+    { id: 'magnetopause', color: '#94a3b8', label: 'magnetopause' },
+    { id: 'saa', color: '#ef4444', label: 'SAA contour (dashed)', opacity: 0.7, title: 'From the IGRF-14 model' },
+  ]
+  let hiddenLayers = $state(['tail'])
+  let isolatedLayer = $state<string | null>(null)
+  function toggleLayer(id: string): void {
+    hiddenLayers = hiddenLayers.includes(id) ? hiddenLayers.filter((other) => other !== id) : [...hiddenLayers, id]
+  }
   // The list demo: which layers are on and which explanation is open is the page's state
   let ovationOn = $state(true)
   let ovationInfo = $state(false)
@@ -416,7 +429,7 @@
       </div>
     </div>
     <div>
-      <h2 class="p-sec-title">Dot legend</h2>
+      <h2 class="p-sec-title">Dot legend · static, interactive</h2>
       <div class="p-card demo">
         <LegendDots label="Field line colors" items={[
           { color: '#38bdf8', label: 'closed' },
@@ -425,6 +438,9 @@
           { color: '#94a3b8', label: 'magnetopause' },
           { color: '#ef4444', label: 'SAA contour (dashed)', opacity: 0.7, title: 'From the IGRF-14 model' },
         ]} />
+        <LegendDots label="Field line layers" items={sceneLayers.map((layer) => ({ ...layer, hidden: hiddenLayers.includes(layer.id) }))}
+          ontoggle={toggleLayer} onisolate={(id) => { isolatedLayer = id }} />
+        <p class="p-dim p-t11">isolated: <span class="p-mono">{isolatedLayer ?? 'none'}</span> · hidden: <span class="p-mono">{hiddenLayers.join(', ') || 'none'}</span></p>
       </div>
     </div>
   </section>
