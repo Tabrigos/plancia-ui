@@ -28,9 +28,12 @@ changing while it shows (#104). 0.12.2 shipped on 2026-10-26 the skill as
 a short `SKILL.md` with references the tests check against the code,
 carrying the package version, and every file of the package in LF, so a
 project can keep a copy of the skill and compare it with the installed
-one. The next band comes from what the
-consumers find, as issues here, and from the road to 1.0 below; the
-maintainer picks it.
+one. 0.13.0 shipped on 2026-12-11 a `LegendDots` that commands the layers
+it names, hiding one on a click and saying which one is under the mouse or
+the focus (#127); the skill's description measured by a trigger eval; and
+the package without `AGENTS.md`, with CI watching what goes into the
+tarball. The next band comes from what the consumers find, as issues here,
+and from the road to 1.0 below; the maintainer picks it.
 
 ## Later — waiting for a second use
 
