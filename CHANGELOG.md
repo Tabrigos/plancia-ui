@@ -10,8 +10,9 @@ All notable changes to plancia-ui. The format follows
 - `LegendDots`: `ontoggle` makes the legend command the layers it names,
   each item a button that hides or shows one, and `onisolate` says which
   one is under the mouse or the keyboard focus, so the app can dim the
-  others. The items take an `id` and `hidden`. Without `ontoggle` the
-  legend is what it was (#127).
+  others. The items take an `id` and `hidden`, and the callbacks the type
+  of the `id`, so a union of layer names needs no cast. Without `ontoggle`
+  the legend is what it was (#127).
 
 ### Changed
 - The skill's description names a loading or stale state and the texts

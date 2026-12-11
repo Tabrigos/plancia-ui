@@ -1,18 +1,18 @@
 <script lang="ts" module>
-  export interface LegendDot {
+  export interface LegendDot<Id extends string = string> {
     color: string
     label: string
     /** Opacity of the dot (contours, faint elements) */
     opacity?: number
     title?: string
     /** What `onisolate` and `ontoggle` name the item by; its label when absent */
-    id?: string
+    id?: Id
     /** With `ontoggle`: what the dot stands for is hidden */
     hidden?: boolean
   }
 </script>
 
-<script lang="ts">
+<script lang="ts" generics="Id extends string = string">
   /**
    * Dot legend: what the colors drawn elsewhere mean (on the globe, on a
    * canvas). Wraps by itself when the items do not fit on one line. With
@@ -21,38 +21,39 @@
    * hidden and what is isolated stay the app's, which draws the layers.
    */
   let { items, label, ontoggle, onisolate }: {
-    items: LegendDot[]
+    items: LegendDot<Id>[]
     label?: string
     /** Makes the legend interactive: the item to hide or show, on click, tap, Enter or Space */
-    ontoggle?: (id: string) => void
+    ontoggle?: (id: Id) => void
     /** With `ontoggle`: the item under the mouse or the keyboard focus, `null` when it goes; never on a tap */
-    onisolate?: (id: string | null) => void
+    onisolate?: (id: Id | null) => void
   } = $props()
 
-  const idOf = (item: LegendDot): string => item.id ?? item.label
+  // Without an id the label stands in: exact while Id is a string, so a narrower Id wants its ids
+  const idOf = (item: LegendDot<Id>): Id => item.id ?? (item.label as Id)
   // Remembered so that only the item that isolated can release: clicking B
   // takes the focus from A, and must not undo what the mouse on B just asked
-  let isolated: string | null = null
+  let isolated: Id | null = null
 
-  function isolate(id: string): void {
+  function isolate(id: Id): void {
     isolated = id
     onisolate?.(id)
   }
-  function release(id: string): void {
+  function release(id: Id): void {
     if (isolated !== id) return
     isolated = null
     onisolate?.(null)
   }
   // A finger has no way out: a layer isolated by a tap would stay isolated.
   // So no touch pointer, nor the focus a tap leaves, which the browser does not show
-  function enter(event: PointerEvent, id: string): void {
+  function enter(event: PointerEvent, id: Id): void {
     if (event.pointerType !== 'touch') isolate(id)
   }
-  function focus(event: FocusEvent, id: string): void {
+  function focus(event: FocusEvent, id: Id): void {
     if ((event.currentTarget as HTMLElement).matches(':focus-visible')) isolate(id)
   }
   // An item that goes away under the pointer (its panel closes) sends no leave
-  function releaseWhenGone(_: HTMLElement, id: string) {
+  function releaseWhenGone(_: HTMLElement, id: Id) {
     return { destroy: () => release(id) }
   }
 </script>

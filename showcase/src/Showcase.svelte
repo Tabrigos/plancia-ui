@@ -5,7 +5,7 @@
    * in the package repository, and reads the sources in ../src (alias in
    * vite.config.ts), so it always shows what is on the main branch.
    */
-  import { Age, Bars, Button, Checkbox, Chip, ControlRow, Drawer, Fieldset, FloatingPanel, InfoButton, InfoCard, Kbd, KeyValue, Legend, LegendDots, List, ListItem, LiveRegion, MetaRow, Notice, PanelHead, RadioGroup, Rail, Section, Select, Slider, Tabs, Segmented, SettingRow, Skeleton, Sparkline, Stat, Status, Toggle, Tooltip, announce, scaleTone } from 'plancia-ui'
+  import { Age, Bars, Button, Checkbox, Chip, ControlRow, Drawer, Fieldset, FloatingPanel, InfoButton, InfoCard, Kbd, KeyValue, Legend, LegendDots, List, ListItem, LiveRegion, MetaRow, Notice, PanelHead, RadioGroup, Rail, Section, Select, Slider, Tabs, Segmented, SettingRow, Skeleton, Sparkline, Stat, Status, Toggle, Tooltip, announce, scaleTone, type LegendDot } from 'plancia-ui'
   import tokens from 'plancia-ui/tokens.json'
   import ExpandableRows from './recipes/ExpandableRows.svelte'
   import { version } from '../../package.json'
@@ -60,17 +60,19 @@
   let kpOpen = $state(true)
   let panelOpen = $state(true)
   let kpInfo = $state(true)
-  // The interactive legend: what is hidden and what is isolated are the page's state
-  const sceneLayers = [
+  // The interactive legend: what is hidden and what is isolated are the page's state.
+  // The layers have a type of their own, so svelte-check tells if the callbacks stop taking it
+  type SceneLayer = 'closed' | 'open' | 'tail' | 'magnetopause' | 'saa'
+  const sceneLayers: (LegendDot & { id: SceneLayer })[] = [
     { id: 'closed', color: '#38bdf8', label: 'closed' },
     { id: 'open', color: '#fbbf24', label: 'open' },
     { id: 'tail', color: '#a78bfa', label: 'tail' },
     { id: 'magnetopause', color: '#94a3b8', label: 'magnetopause' },
     { id: 'saa', color: '#ef4444', label: 'SAA contour (dashed)', opacity: 0.7, title: 'From the IGRF-14 model' },
   ]
-  let hiddenLayers = $state(['tail'])
-  let isolatedLayer = $state<string | null>(null)
-  function toggleLayer(id: string): void {
+  let hiddenLayers = $state<SceneLayer[]>(['tail'])
+  let isolatedLayer = $state<SceneLayer | null>(null)
+  function toggleLayer(id: SceneLayer): void {
     hiddenLayers = hiddenLayers.includes(id) ? hiddenLayers.filter((other) => other !== id) : [...hiddenLayers, id]
   }
   // The list demo: which layers are on and which explanation is open is the page's state
