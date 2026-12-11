@@ -531,8 +531,31 @@ right), `min: string | number`, `max: string | number`, `unit?: string`,
 
 ### `LegendDots`
 
-`items: LegendDot[]`, `label?: string` (group label). Wraps by itself. For
-what is drawn elsewhere: a globe, a canvas.
+`items: LegendDot[]`, `label?: string` (group label),
+`ontoggle?: (id: string) => void`, `onisolate?: (id: string | null) => void`.
+Wraps by itself. For what is drawn elsewhere: a globe, a canvas.
+
+With `ontoggle` the legend commands what it names: each item is a button,
+`aria-pressed` while its layer shows. A click, a tap, Enter or Space calls
+`ontoggle` with the item's `id` (its `label` when it has none); an item
+with `hidden` keeps its place, struck through and with a hollow dot, so it
+can be turned back on. `onisolate` names the item under the mouse or the
+keyboard focus, for the app to dim the other layers, and `null` when it
+goes or when the item leaves the page; a tap never isolates, since a
+finger has no way out. The app owns both states: the legend changes only
+when its `items` do. Without `ontoggle`, `onisolate` and `hidden` do
+nothing.
+
+Give the items an `id` when some come and go with the data, and keep what
+is hidden by `id`, never by position. A fragment, not a file (the layers
+are the app's):
+
+```svelte nocheck
+<LegendDots label="Scene layers"
+  items={layers.map((layer) => ({ ...layer, hidden: hiddenIds.includes(layer.id) }))}
+  onisolate={(id) => (isolatedId = id)}
+  ontoggle={(id) => (hiddenIds = hiddenIds.includes(id) ? hiddenIds.filter((other) => other !== id) : [...hiddenIds, id])} />
+```
 
 ## States and announcements
 
@@ -736,8 +759,9 @@ semantic tones of `Chip`, `KeyValue`, `Stat`.
 
 ### `LegendDot`
 
-`{ color: string; label: string; opacity?: number; title?: string }`
-(`LegendDots`; `opacity` for contours and faint elements).
+`{ color: string; label: string; opacity?: number; title?: string; id?: string; hidden?: boolean }`
+(`LegendDots`; `opacity` for contours and faint elements; `id` and
+`hidden` for the interactive legend).
 
 ### `Bar`
 
