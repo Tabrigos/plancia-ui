@@ -531,8 +531,10 @@ right), `min: string | number`, `max: string | number`, `unit?: string`,
 
 ### `LegendDots`
 
-`items: LegendDot[]`, `label?: string` (group label),
-`ontoggle?: (id: string) => void`, `onisolate?: (id: string | null) => void`.
+`items: LegendDot<Id>[]`, `label?: string` (group label),
+`ontoggle?: (id: Id) => void`, `onisolate?: (id: Id | null) => void`. `Id`
+is the type of the items' `id`, a `string` unless yours is narrower (a
+union of layer names): the callbacks then take it, with no cast.
 Wraps by itself. For what is drawn elsewhere: a globe, a canvas.
 
 With `ontoggle` the legend commands what it names: each item is a button,
@@ -546,8 +548,9 @@ finger has no way out. The app owns both states: the legend changes only
 when its `items` do. Without `ontoggle`, `onisolate` and `hidden` do
 nothing.
 
-Give the items an `id` when some come and go with the data, and keep what
-is hidden by `id`, never by position. A fragment, not a file (the layers
+Give the items an `id` when some come and go with the data or when the
+callbacks take a type of yours, and keep what is hidden by `id`, never by
+position. A fragment, not a file (the layers
 are the app's):
 
 ```svelte nocheck
@@ -759,9 +762,10 @@ semantic tones of `Chip`, `KeyValue`, `Stat`.
 
 ### `LegendDot`
 
-`{ color: string; label: string; opacity?: number; title?: string; id?: string; hidden?: boolean }`
+`{ color: string; label: string; opacity?: number; title?: string; id?: Id; hidden?: boolean }`
 (`LegendDots`; `opacity` for contours and faint elements; `id` and
-`hidden` for the interactive legend).
+`hidden` for the interactive legend; `LegendDot<Id>` with a type of yours,
+a plain `LegendDot` has a `string`).
 
 ### `Bar`
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { keyboardScroll } from '../src/keyboard-scroll'
 
 // jsdom does not lay out: the overflow is stubbed on the element
@@ -10,6 +10,9 @@ function box(scrollHeight: number, clientHeight: number, markup = '<p>text</p>')
   document.body.append(element)
   return element
 }
+
+// The files share one jsdom: what is left in the body ends up in the next file's queries
+afterEach(() => { document.body.innerHTML = '' })
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
