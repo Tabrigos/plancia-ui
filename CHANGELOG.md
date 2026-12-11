@@ -6,6 +6,8 @@ All notable changes to plancia-ui. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] — 2026-12-11
+
 ### Added
 - `LegendDots`: `ontoggle` makes the legend command the layers it names,
   each item a button that hides or shows one, and `onisolate` says which
@@ -27,7 +29,8 @@ All notable changes to plancia-ui. The format follows
   With this one, 9 of 10 passed: the small chart called it once in three,
   and 9 times in 10 runs more. Its two misses read the skill's files
   without calling it. None of the 10 near misses called it, before or
-  after.
+  after. Run again for this version (Claude Code 2.1.341): all 20 passed,
+  every one of the 60 sessions going the right way.
 
 ### Removed
 - `AGENTS.md` from the package: it says how to change plancia-ui, not how
