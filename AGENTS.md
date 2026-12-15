@@ -62,7 +62,7 @@ cd showcase && npm run dev  # http://localhost:5174, HMR on the package sources
 cd showcase && npm run check && npm run build   # svelte-check (covers ../src too) and build
 npm run check:phone         # after the showcase build: 390 px, both themes, in Chrome (CHROME_PATH if not found)
 npm run test:skill          # after the build: the skill against the exports, its js example, the tarball
-npm run check:pack          # after the build: only what a consumer uses goes to npm, under 150 kB (94 kB today)
+npm run check:pack          # after the build: only what a consumer uses goes to npm, under 150 kB (97 kB today)
 npm run eval:trigger        # after the build, by hand: does the skill's description make an agent call it (model calls, ~3.5 $)
 ```
 
