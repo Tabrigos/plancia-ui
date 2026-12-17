@@ -1,29 +1,45 @@
 # Weekly updates of the development dependencies (the package has none at
 # runtime) and of the CI actions. The PRs go through CI like any other; a
 # minor of svelte-package or vite is merged after a look at the showcase.
+# Minor and patch npm updates come as one PR a week per directory, since
+# one PR per package left ten to merge in a row; an npm major keeps a PR of
+# its own, so one that breaks does not hold back the rest. The CI actions,
+# few and mostly majors, come together.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
-      # svelte-package 3 and svelte2tsx declare `typescript ^6`, and the
-      # declarations in dist are emitted with that TypeScript: a major cannot
-      # resolve until both widen the range. Remove this entry when they do.
+      # svelte-package 3 declares `typescript ^6`, and the declarations in
+      # dist are emitted with that TypeScript: a major cannot resolve until
+      # it widens the range. Remove this entry when it does.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /showcase
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
-      # svelte-check 4.7 declares `typescript ^5 || ^6`: a TypeScript major in
-      # the showcase cannot resolve until svelte-check widens the range.
-      # Remove this entry when it does (PR #4 was closed for this reason).
+      # svelte-check 4.8 declares `typescript ^5 || ^6 || ^7.1.0`, and the
+      # latest major is 7.0: it cannot resolve in the showcase before
+      # TypeScript 7.1 (PR #4 was closed for this reason). Remove this
+      # entry when 7.1 is out.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
