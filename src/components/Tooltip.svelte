@@ -75,6 +75,7 @@
   function show(target: Element): void {
     const tip = target.getAttribute('data-tip')
     if (!tip) return
+    if (anchor && anchor !== target) describe(anchor, tipId, false)
     anchor = target
     text = tip
     visible = true

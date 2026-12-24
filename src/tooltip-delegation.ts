@@ -3,7 +3,8 @@
  * any element with `title` gets the themed box without a wrapper. On hover
  * after a delay, or on focus at once, the element's `title` moves to
  * `data-tip` (so the browser shows nothing of its own); a pointer that
- * leaves or presses, Escape, a scroll or a change of fullscreen hides it.
+ * leaves or presses, Escape, a scroll or a change of fullscreen hides it,
+ * and so does the removal of the element.
  * Silent on touch: a finger does not hover, and the focus a tap gives on
  * some phones is not a request to read. The box itself, its place and its
  * popover stay in the component. Internal: not in the package's `exports`.
@@ -57,6 +58,7 @@ export function describe(target: Element, tipId: string, withTip: boolean): void
 export function delegate(on: Delegation): () => void {
   let timer: ReturnType<typeof setTimeout> | null = null
   let lastTouch = -Infinity
+  let focusLeft = false
   // A title the app writes again while the tip shows, as a button naming its
   // next action does on click, is claimed and shown at once; emptied, it hides
   const watcher = new MutationObserver(() => {
@@ -80,10 +82,12 @@ export function delegate(on: Delegation): () => void {
 
   function onOver(event: PointerEvent): void {
     if (event.pointerType === 'touch') { lastTouch = performance.now(); return }
+    // An element removed under the pointer sends no pointerout: this is the first event after it
+    if (on.anchor()?.isConnected === false) hide()
     const hit = claim(event.target)
     if (!hit || hit === on.anchor()) return
     if (timer) clearTimeout(timer)
-    timer = setTimeout(() => show(hit), on.delay())
+    timer = setTimeout(() => { if (hit.isConnected) show(hit) }, on.delay())
   }
 
   function onOut(event: PointerEvent): void {
@@ -101,7 +105,17 @@ export function delegate(on: Delegation): () => void {
   function onFocus(event: FocusEvent): void {
     if (performance.now() - lastTouch < TOUCH_FOCUS_WINDOW) return
     const hit = claim(event.target)
-    if (hit) show(hit)
+    if (!hit) return
+    focusLeft = false
+    show(hit)
+  }
+
+  // Removing the focused element sends focusout from inside Svelte's update,
+  // where writing state throws: the tip hides right after, unless another
+  // element with a tip has taken the focus meanwhile
+  function onFocusOut(): void {
+    focusLeft = true
+    queueMicrotask(() => { if (focusLeft) hide() })
   }
 
   function onKeydown(event: KeyboardEvent): void {
@@ -114,7 +128,7 @@ export function delegate(on: Delegation): () => void {
   document.addEventListener('pointerout', onOut, opts)
   document.addEventListener('pointerdown', onDown, opts)
   document.addEventListener('focusin', onFocus, opts)
-  document.addEventListener('focusout', hide, opts)
+  document.addEventListener('focusout', onFocusOut, opts)
   document.addEventListener('scroll', hide, opts)
   document.addEventListener('keydown', onKeydown, { signal: stop.signal })
   // A box shown before an element went fullscreen would stay under it

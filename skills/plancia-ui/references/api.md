@@ -469,7 +469,8 @@ The box is a manual popover in the top layer: it shows over an element the
 app puts in fullscreen (a viewer, a map) and is never clipped by the
 `overflow` or covered by the `z-index` of an ancestor; a browser without
 the Popover API gets a fixed box at `--p-z-tooltip`. Esc, pointerdown,
-scroll, blur and entering or leaving fullscreen hide it. Silent on touch:
+scroll, blur, entering or leaving fullscreen and the removal of the
+element hide it. Silent on touch:
 a finger shows no tooltip, nor does the focus that follows a tap, so a
 `title` must never be the only place a fact lives (use `InfoButton` or a
 `p-detail` line for a phone). Write `title` as before; nothing else

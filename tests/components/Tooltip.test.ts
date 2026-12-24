@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { Tooltip } from '../../src/index'
+import RemovableButton from '../RemovableButton.svelte'
 // The component source as text (Vite `?raw`), to assert on its scoped CSS rules.
 import source from '../../src/components/Tooltip.svelte?raw'
 
@@ -220,6 +221,70 @@ describe('Tooltip', () => {
     expect(tip.style.top).toBe(`${100 + 26 + 8}px`)
     // Measured as wide as its text wherever it stood, even near the window's edge
     expect(source).toContain('width: max-content;')
+  })
+
+  it('hides without an error when the app removes the focused element', async () => {
+    // Chrome sends focusout from inside the removal, jsdom does not: it is sent here
+    const remove = Element.prototype.remove
+    vi.spyOn(Element.prototype, 'remove').mockImplementation(function (this: Element) {
+      if (this === document.activeElement) this.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+      remove.call(this)
+    })
+    render(Tooltip)
+    const { rerender } = render(RemovableButton)
+    const el = screen.getByRole('button')
+    el.focus()
+    flushSync()
+    expect(screen.getByRole('tooltip').textContent).toBe('Whole disc')
+    await rerender({ there: false })
+    await Promise.resolve()
+    flushSync()
+    expect(el.isConnected).toBe(false)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(el.hasAttribute('aria-describedby')).toBe(false)
+  })
+
+  it('stays on the element that takes the focus in the same step, and leaves the one before', async () => {
+    render(Tooltip)
+    const [first, second] = [button('First'), button('Second')]
+    first.focus()
+    second.focus()
+    await Promise.resolve()
+    flushSync()
+    const tip = screen.getByRole('tooltip')
+    expect(tip.textContent).toBe('Second')
+    expect(second.getAttribute('aria-describedby')).toBe(tip.id)
+    expect(first.hasAttribute('aria-describedby')).toBe(false)
+    // Blurred and focused again at once, it keeps its tooltip
+    second.blur()
+    second.focus()
+    await Promise.resolve()
+    flushSync()
+    expect(screen.getByRole('tooltip').textContent).toBe('Second')
+  })
+
+  it('hides at the next pointerover when the hovered element is gone, since no pointerout comes', async () => {
+    render(Tooltip, { props: { delay: 0 } })
+    const el = button('Whole disc')
+    await fireEvent.pointerOver(el)
+    vi.advanceTimersByTime(0)
+    flushSync()
+    expect(screen.getByRole('tooltip')).not.toBeNull()
+    el.remove()
+    await fireEvent.pointerOver(document.body)
+    flushSync()
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(el.hasAttribute('aria-describedby')).toBe(false)
+  })
+
+  it('shows nothing for an element removed before the delay is over', async () => {
+    render(Tooltip, { props: { delay: 100 } })
+    const el = button('Whole disc')
+    await fireEvent.pointerOver(el)
+    el.remove()
+    vi.advanceTimersByTime(100)
+    flushSync()
+    expect(screen.queryByRole('tooltip')).toBeNull()
   })
 
   it('finds the title on an ancestor of the hovered node', async () => {
