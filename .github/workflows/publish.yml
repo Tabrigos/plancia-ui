@@ -1,0 +1,45 @@
+# Puts a version in npm's staging area when its tag is pushed. No token: npm
+# trusts this workflow by its file name (trusted publishing, OIDC), and only
+# for staging. Nothing goes out until a maintainer approves the version on
+# npmjs.com with the second factor.
+name: publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # No cache: what is published is built from a clean install
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: The tag is the version in package.json
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::the tag is $GITHUB_REF_NAME, package.json says $version"
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:skill
+      - run: npm run check:pack
+
+      # `npm stage` needs npm 11.15 or later: pinned, not the one Node brings
+      - name: Stage the version, to be approved on npmjs.com
+        run: |
+          npm install -g npm@11.21.3
+          npm stage publish
