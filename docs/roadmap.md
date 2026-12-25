@@ -81,7 +81,8 @@ and from the road to 1.0 below; the maintainer picks it.
 ## Infrastructure, whenever it fits
 
 - Publishing from CI with npm trusted publishing plus staged approval, so
-  no token lives on a machine.
+  no token lives on a machine: the workflow is there, 0.14.0 is the first
+  version to use it; then the token is revoked.
 - The dataviz palette search (six hue families in OKLCH, every ordering
   scored on the worst adjacent colorblind pair, one order for both themes)
   lives outside the repository for now; if the ramps change, it becomes a

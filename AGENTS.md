@@ -272,13 +272,13 @@ Rules:
    (`files` in `package.json`), every text file in LF; nothing from a
    consumer, no sources, not this file, which is for whoever changes the
    package and is read on GitHub;
-4. **staged** publishing (npm since August 2026): `npm stage publish` with a
-   "stage only" token, then approval of the version on the website with the
-   second factor. A stage-only token cannot create a new package
-   (`E_STAGE_REQUIRED`), but the package already exists. The token lives in
-   the publisher's `~/.npmrc`, never in the repo;
-5. push commit and tag, GitHub release with the changelog text;
-   `docs/roadmap.md` updated: what shipped goes out, what moved goes up;
+4. push commit and tag: the tag starts `.github/workflows/publish.yml`,
+   which checks that it matches `package.json`, runs the tests and the
+   checks of the package again and puts the version in npm's staging area
+   (`npm stage publish`, trusted publishing, no token);
+5. a maintainer approves the version on npmjs.com with the second factor:
+   until then nothing is out. Then the GitHub release with the changelog
+   text; `docs/roadmap.md` updated: what shipped goes out, what moved goes up;
 6. in the reference consumer (Sidereus) raise the version and verify.
 
 Details and history in `docs/publishing.md`.
