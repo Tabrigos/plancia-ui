@@ -32,7 +32,9 @@ one. 0.13.0 shipped on 2026-12-11 a `LegendDots` that commands the layers
 it names, hiding one on a click and saying which one is under the mouse or
 the focus (#127); the skill's description measured by a trigger eval; and
 the package without `AGENTS.md`, with CI watching what goes into the
-tarball. The next band comes from what the consumers find, as issues here,
+tarball. 0.13.1 shipped on 2026-12-25 a tooltip that goes away with its
+element, and is the first version staged on npm from CI, with no token.
+The next band comes from what the consumers find, as issues here,
 and from the road to 1.0 below; the maintainer picks it.
 
 ## Later — waiting for a second use
@@ -80,9 +82,6 @@ and from the road to 1.0 below; the maintainer picks it.
 
 ## Infrastructure, whenever it fits
 
-- Publishing from CI with npm trusted publishing plus staged approval, so
-  no token lives on a machine: the workflow is there, 0.13.1 is the first
-  version to use it; then npm is told to refuse tokens.
 - The dataviz palette search (six hue families in OKLCH, every ordering
   scored on the worst adjacent colorblind pair, one order for both themes)
   lives outside the repository for now; if the ramps change, it becomes a

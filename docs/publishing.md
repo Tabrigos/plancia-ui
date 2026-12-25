@@ -51,12 +51,13 @@ added right before a release. It cannot be edited, only deleted and created
 again, and npm does not check it on save: a wrong name shows up as a failed
 run. Renaming the workflow file breaks it.
 
-The first version to go out this way is 0.13.1. Until it has worked, the
-fallback is the flow used up to 0.13.0: `npm stage publish` from the
-publisher's machine (npm 11.15 or later), with a granular token of type
-"Read and write (stage only)" in their `~/.npmrc`, never in the repository.
-Once it has, Settings → Publishing access → "Require two-factor
-authentication and disallow tokens", and any token left is revoked.
+The first version to go out this way was 0.13.1, on 2026-12-25; npm also
+signed its provenance, which `npm audit signatures` verifies in a project
+that installs the package. No token is needed anymore: under Settings →
+Publishing access the choice is "Require two-factor authentication and
+disallow tokens", which leaves trusted publishing working. Up to 0.13.0 a
+version was staged from the publisher's machine, with a granular token of
+type "Read and write (stage only)".
 
 A stage-only token cannot create a package that does not exist yet
 (`E_STAGE_REQUIRED`): 0.3.0 went out with a "publish and stage" token.
@@ -85,3 +86,5 @@ is called good.
   after the stage-only one answered `E_STAGE_REQUIRED`.
 - 2026-09-16 — the package moves to its own repository; Sidereus installs
   it from the registry like any other project.
+- 2026-12-25 — 0.13.1, the first version staged from CI by its tag, with
+  trusted publishing and no token.
