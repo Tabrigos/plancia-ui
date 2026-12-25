@@ -6,6 +6,8 @@ All notable changes to plancia-ui. The format follows
 
 ## [Unreleased]
 
+## [0.13.1] — 2026-12-25
+
 ### Fixed
 - `Tooltip`: an element removed while its tooltip shows takes the tooltip
   with it. With the focus on it, as when a layout changes under a
