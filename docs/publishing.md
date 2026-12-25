@@ -27,7 +27,7 @@ still missing.
    tests, the build and the checks of the package again, then `npm stage
    publish`. A run that failed for a passing reason is run again from the
    Actions page.
-5. **Approve the version** on npmjs.com (the package's Staged Packages tab)
+5. **Approve the version** on npmjs.com (the Staged Packages tab of the account)
    with the second factor; the workflow cannot do it. Until then nothing is
    out, so a tag pushed by mistake publishes nothing: reject the staged
    version. Then the GitHub release with the changelog section as text.
@@ -51,12 +51,12 @@ added right before a release. It cannot be edited, only deleted and created
 again, and npm does not check it on save: a wrong name shows up as a failed
 run. Renaming the workflow file breaks it.
 
-The first version to go out this way is 0.14.0. Until it has worked, the
+The first version to go out this way is 0.13.1. Until it has worked, the
 fallback is the flow used up to 0.13.0: `npm stage publish` from the
 publisher's machine (npm 11.15 or later), with a granular token of type
 "Read and write (stage only)" in their `~/.npmrc`, never in the repository.
 Once it has, Settings → Publishing access → "Require two-factor
-authentication and disallow tokens", and the token is revoked.
+authentication and disallow tokens", and any token left is revoked.
 
 A stage-only token cannot create a package that does not exist yet
 (`E_STAGE_REQUIRED`): 0.3.0 went out with a "publish and stage" token.
